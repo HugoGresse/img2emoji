@@ -1,4 +1,4 @@
-import { labDistance, rgbToLab } from './color.ts'
+import { labDistance, type Rgb, rgbToLab } from './color.ts'
 import type { PaletteEntry } from './palette.ts'
 import { averageBlock, type Pixels } from './pixels.ts'
 
@@ -7,6 +7,7 @@ export interface MosaicOptions {
   palette: readonly PaletteEntry[]
   cellAspect?: number
   emptyCell?: string
+  dither?: boolean
 }
 
 export interface GridSize {
@@ -46,15 +47,14 @@ export const nearestEntry = (
   return best
 }
 
-export const toMosaic = (pixels: Pixels, options: MosaicOptions): string[][] => {
-  const { palette, cellAspect = DEFAULT_CELL_ASPECT, emptyCell = FULL_WIDTH_SPACE } = options
-  const { columns, rows } = gridSize(pixels.width, pixels.height, options.columns, cellAspect)
+const MIN_CELL_COVERAGE = 0.5
+
+const cellColors = (pixels: Pixels, columns: number, rows: number): (Rgb | null)[][] => {
   const cellWidth = pixels.width / columns
   const cellHeight = pixels.height / rows
-
-  const grid: string[][] = []
+  const cells: (Rgb | null)[][] = []
   for (let row = 0; row < rows; row++) {
-    const line: string[] = []
+    const line: (Rgb | null)[] = []
     for (let column = 0; column < columns; column++) {
       const stats = averageBlock(
         pixels,
@@ -63,13 +63,57 @@ export const toMosaic = (pixels: Pixels, options: MosaicOptions): string[][] => 
         (column + 1) * cellWidth,
         (row + 1) * cellHeight,
       )
-      const match =
-        stats && stats.coverage > 0.5 ? nearestEntry(rgbToLab(stats.color), palette) : null
-      line.push(match?.emoji ?? emptyCell)
+      line.push(stats && stats.coverage > MIN_CELL_COVERAGE ? stats.color : null)
     }
-    grid.push(line)
+    cells.push(line)
   }
-  return grid
+  return cells
+}
+
+const clampChannel = (value: number): number => Math.min(255, Math.max(0, value))
+
+const FLOYD_STEINBERG: readonly [dx: number, dy: number, weight: number][] = [
+  [1, 0, 7 / 16],
+  [-1, 1, 3 / 16],
+  [0, 1, 5 / 16],
+  [1, 1, 1 / 16],
+]
+
+const spreadError = (cells: (Rgb | null)[][], column: number, row: number, error: Rgb): void => {
+  for (const [dx, dy, weight] of FLOYD_STEINBERG) {
+    const neighbour = cells[row + dy]?.[column + dx]
+    if (!neighbour) continue
+    neighbour.r = clampChannel(neighbour.r + error.r * weight)
+    neighbour.g = clampChannel(neighbour.g + error.g * weight)
+    neighbour.b = clampChannel(neighbour.b + error.b * weight)
+  }
+}
+
+export const toMosaic = (pixels: Pixels, options: MosaicOptions): string[][] => {
+  const {
+    palette,
+    cellAspect = DEFAULT_CELL_ASPECT,
+    emptyCell = FULL_WIDTH_SPACE,
+    dither = false,
+  } = options
+  const { columns, rows } = gridSize(pixels.width, pixels.height, options.columns, cellAspect)
+  const cells = cellColors(pixels, columns, rows)
+
+  return cells.map((line, row) =>
+    line.map((color, column) => {
+      if (!color) return emptyCell
+      const match = nearestEntry(rgbToLab(color), palette)
+      if (!match) return emptyCell
+      if (dither) {
+        spreadError(cells, column, row, {
+          r: color.r - match.rgb.r,
+          g: color.g - match.rgb.g,
+          b: color.b - match.rgb.b,
+        })
+      }
+      return match.emoji
+    }),
+  )
 }
 
 export const mosaicToText = (grid: readonly (readonly string[])[]): string =>

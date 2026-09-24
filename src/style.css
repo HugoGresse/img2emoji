@@ -98,6 +98,20 @@ body {
   accent-color: var(--accent);
 }
 
+.controls__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  color: var(--fg);
+}
+
+.controls__check input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+
 .controls select,
 .controls button {
   font: inherit;

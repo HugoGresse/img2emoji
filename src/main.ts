@@ -24,6 +24,7 @@ const columnsValue = byId<HTMLOutputElement>('columns-value')
 const paletteSelect = byId<HTMLSelectElement>('palette')
 const fontSizeInput = byId<HTMLInputElement>('font-size')
 const fontSizeValue = byId<HTMLOutputElement>('font-size-value')
+const ditherInput = byId<HTMLInputElement>('dither')
 const copyButton = byId<HTMLButtonElement>('copy')
 const downloadButton = byId<HTMLButtonElement>('download')
 const status = byId<HTMLParagraphElement>('status')
@@ -53,6 +54,7 @@ const render = (): void => {
   const grid = toMosaic(pixels, {
     columns: Number(columnsInput.value),
     palette: getPalette(preset),
+    dither: ditherInput.checked,
   })
   text = mosaicToText(grid)
   output.textContent = text
@@ -105,6 +107,7 @@ columnsInput.addEventListener('input', () => {
   render()
 })
 paletteSelect.addEventListener('change', render)
+ditherInput.addEventListener('change', render)
 
 const applyFontSize = (): void => {
   fontSizeValue.value = fontSizeInput.value

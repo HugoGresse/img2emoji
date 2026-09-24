@@ -49,3 +49,39 @@ test('buildPalette drops thin glyphs and duplicates', () => {
   )
   expect(built.map((e) => e.emoji)).toEqual(['🟥'])
 })
+
+describe('toMosaic with dithering', () => {
+  const grey = { r: 128, g: 128, b: 128 }
+  const blackWhite = [entry('⬛', 0, 0, 0), entry('⬜', 255, 255, 255)]
+  const flat = (width: number, height: number): Pixels => {
+    const data = new Uint8ClampedArray(width * height * 4)
+    for (let i = 0; i < data.length; i += 4) data.set([grey.r, grey.g, grey.b, 255], i)
+    return { data, width, height }
+  }
+
+  test('a flat mid-grey collapses to one emoji without dithering', () => {
+    const grid = toMosaic(flat(8, 8), { columns: 8, palette: blackWhite, cellAspect: 1 })
+    expect(new Set(grid.flat()).size).toBe(1)
+  })
+
+  test('error diffusion mixes both emojis on the same input', () => {
+    const grid = toMosaic(flat(8, 8), {
+      columns: 8,
+      palette: blackWhite,
+      cellAspect: 1,
+      dither: true,
+    })
+    const counts = Object.groupBy(grid.flat(), (emoji) => emoji)
+    expect(counts['⬛']?.length).toBeGreaterThan(20)
+    expect(counts['⬜']?.length).toBeGreaterThan(20)
+  })
+
+  test('empty cells do not receive error', () => {
+    const data = new Uint8ClampedArray([128, 128, 128, 255, 0, 0, 0, 0])
+    const grid = toMosaic(
+      { data, width: 2, height: 1 },
+      { columns: 2, palette: blackWhite, cellAspect: 1, dither: true },
+    )
+    expect(grid[0]?.[1]).toBe(FULL_WIDTH_SPACE)
+  })
+})

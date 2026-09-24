@@ -7,7 +7,8 @@ Turn any image into an emoji mosaic, entirely in the browser. Drop, paste or pic
 1. The image is downscaled and read as raw pixels.
 2. Each emoji of the chosen palette is drawn once on a hidden canvas to measure its average colour (alpha-weighted, thin glyphs are dropped).
 3. The image is cut into a grid; each cell's average colour is matched to the nearest emoji in CIE Lab space.
-4. Transparent cells become full-width spaces so the mosaic keeps its shape when pasted.
+4. With dithering on, the colour error of each cell is spread to its neighbours (Floyd–Steinberg), which recovers gradients and shades the palette cannot hit directly.
+5. Transparent cells become full-width spaces so the mosaic keeps its shape when pasted.
 
 Colours are measured on the visitor's own emoji font, so the mosaic looks right on the platform it is generated on.
 
