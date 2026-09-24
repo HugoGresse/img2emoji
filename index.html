@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>img2emoji</title>
+    <meta name="description" content="Turn any image into an emoji mosaic, entirely in your browser." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🟨</text></svg>" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1>img2emoji</h1>
+        <p>Drop an image, get an emoji mosaic. Nothing leaves your browser.</p>
+      </header>
+
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file" accept="image/*" hidden />
+        <span class="dropzone__hint">Drop an image here or click to pick one</span>
+        <img id="preview" class="dropzone__preview" alt="" hidden />
+      </label>
+
+      <section class="controls">
+        <label>
+          <span>Width <output id="columns-value">40</output> emojis</span>
+          <input type="range" id="columns" min="8" max="120" step="1" value="40" />
+        </label>
+        <label>
+          <span>Palette</span>
+          <select id="palette">
+            <option value="full">All</option>
+            <option value="geometric" selected>Geometric</option>
+            <option value="nature">Nature</option>
+            <option value="faces">Faces</option>
+          </select>
+        </label>
+        <label>
+          <span>Font size <output id="font-size-value">14</output>px</span>
+          <input type="range" id="font-size" min="6" max="32" step="1" value="14" />
+        </label>
+        <button type="button" id="copy" disabled>Copy</button>
+        <button type="button" id="download" disabled>Download .txt</button>
+      </section>
+
+      <p class="status" id="status" role="status"></p>
+      <pre class="output" id="output" aria-live="polite"></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

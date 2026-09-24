@@ -1,0 +1,22 @@
+{
+  "name": "img2emoji",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn any image into an emoji mosaic, entirely in the browser",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.14",
+    "@types/bun": "1.4.2",
+    "typescript": "7.0.2",
+    "vite": "8.3.1"
+  },
+  "packageManager": "bun@1.4.2"
+}
