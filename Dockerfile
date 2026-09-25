@@ -16,7 +16,7 @@ ENV HOST=0.0.0.0 \
     PORT=8080 \
     WEB_DIR=/usr/local/share/img2emoji/web
 EXPOSE 8080
-USER nonroot:nonroot
+USER 65532:65532
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD ["/usr/local/bin/img2emoji", "--healthcheck"]
 ENTRYPOINT ["/usr/local/bin/img2emoji"]
