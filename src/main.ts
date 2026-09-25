@@ -1,7 +1,7 @@
 import './style.css'
 import { imageToPixels, loadImage } from './browser/image.ts'
 import { createCanvasSampler } from './browser/sampler.ts'
-import { mosaicToText, toMosaic } from './core/mosaic.ts'
+import { mosaicToText, toMarkdown, toMosaic } from './core/mosaic.ts'
 import {
   buildPalette,
   PALETTE_PRESETS,
@@ -25,6 +25,7 @@ const paletteSelect = byId<HTMLSelectElement>('palette')
 const fontSizeInput = byId<HTMLInputElement>('font-size')
 const fontSizeValue = byId<HTMLOutputElement>('font-size-value')
 const copyButton = byId<HTMLButtonElement>('copy')
+const copyMarkdownButton = byId<HTMLButtonElement>('copy-markdown')
 const downloadButton = byId<HTMLButtonElement>('download')
 const status = byId<HTMLParagraphElement>('status')
 const output = byId<HTMLPreElement>('output')
@@ -57,6 +58,7 @@ const render = (): void => {
   text = mosaicToText(grid)
   output.textContent = text
   copyButton.disabled = false
+  copyMarkdownButton.disabled = false
   downloadButton.disabled = false
   const elapsed = Math.round(performance.now() - started)
   status.textContent = `${grid[0]?.length ?? 0} × ${grid.length} emojis · ${elapsed} ms`
@@ -113,10 +115,12 @@ const applyFontSize = (): void => {
 fontSizeInput.addEventListener('input', applyFontSize)
 applyFontSize()
 
-copyButton.addEventListener('click', async () => {
-  await navigator.clipboard.writeText(text)
-  status.textContent = 'Copied to clipboard'
-})
+const copy = async (content: string, label: string): Promise<void> => {
+  await navigator.clipboard.writeText(content)
+  status.textContent = `${label} copied to clipboard`
+}
+copyButton.addEventListener('click', () => void copy(text, 'Mosaic'))
+copyMarkdownButton.addEventListener('click', () => void copy(toMarkdown(text), 'Markdown'))
 
 downloadButton.addEventListener('click', () => {
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
