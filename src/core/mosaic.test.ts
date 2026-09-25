@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import { rgbToLab } from './color.ts'
-import { FULL_WIDTH_SPACE, gridSize, mosaicToText, nearestEntry, toMosaic } from './mosaic.ts'
+import {
+  FULL_WIDTH_SPACE,
+  gridSize,
+  mosaicToText,
+  nearestEntry,
+  toMarkdown,
+  toMosaic,
+} from './mosaic.ts'
 import { buildPalette, type PaletteEntry } from './palette.ts'
 import type { Pixels } from './pixels.ts'
 
@@ -48,4 +55,8 @@ test('buildPalette drops thin glyphs and duplicates', () => {
       : { color: { r: 0, g: 0, b: 0 }, coverage: 0.1 },
   )
   expect(built.map((e) => e.emoji)).toEqual(['🟥'])
+})
+
+test('toMarkdown wraps the mosaic in a fenced code block', () => {
+  expect(toMarkdown('🟥🟩\n⬛⬜')).toBe('```\n🟥🟩\n⬛⬜\n```')
 })

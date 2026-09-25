@@ -26,3 +26,13 @@ bun run build
 ```
 
 Node 26 is pinned in `.nvmrc`; Bun is pinned in `package.json`.
+
+## Deploy
+
+The `Dockerfile` builds the site and a small Bun static server into a distroless image (port 8080, `/healthz`). `docker-compose.yaml` is a Coolify 4 "Docker Compose" app: point a domain at the `app` service.
+
+```bash
+docker compose up --build
+```
+
+Locally, `bun run build && bun run start` serves `dist/` the same way.

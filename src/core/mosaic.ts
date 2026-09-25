@@ -74,3 +74,5 @@ export const toMosaic = (pixels: Pixels, options: MosaicOptions): string[][] => 
 
 export const mosaicToText = (grid: readonly (readonly string[])[]): string =>
   grid.map((line) => line.join('')).join('\n')
+
+export const toMarkdown = (text: string): string => `\`\`\`\n${text}\n\`\`\``
