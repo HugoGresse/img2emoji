@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.2-slim@sha256:cb3bbbb08e13a4a2ff400f24c7a2a1d5efa83f6ef8544d52d95a519631e2fc61 AS builder
+FROM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643 AS builder
 WORKDIR /usr/local/src/img2emoji
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
@@ -9,7 +9,7 @@ RUN bun run typecheck \
  && bun run build --outDir /usr/local/share/img2emoji/web \
  && bun build --compile --minify --sourcemap src/server/main.ts --outfile /usr/local/bin/img2emoji
 
-FROM gcr.io/distroless/base-nossl-debian13:nonroot@sha256:8c563c1fb5e120606f0d85733049775faed6192e2bd2223ef283a5393eec22b9
+FROM gcr.io/distroless/base-nossl-debian13:nonroot@sha256:4006ac92504be607b70de01d1f64f38288c69fcd8faa820f6d3aed266ea32ac5
 COPY --from=builder /usr/local/bin/img2emoji /usr/local/bin/img2emoji
 COPY --from=builder /usr/local/share/img2emoji/web /usr/local/share/img2emoji/web
 ENV HOST=0.0.0.0 \
