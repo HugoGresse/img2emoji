@@ -1,6 +1,6 @@
 # img2emoji
 
-Turn any image into an emoji mosaic, entirely in the browser. Drop, paste or pick an image, tune the width and palette, copy the result.
+Turn any image into an emoji mosaic, entirely in the browser: <https://hugogresse.github.io/img2emoji/>. Drop, paste or pick an image, tune the width and palette, copy the result.
 
 ## How it works
 
@@ -29,10 +29,12 @@ Node 26 is pinned in `.nvmrc`; Bun is pinned in `package.json`.
 
 ## Deploy
 
-The `Dockerfile` builds the site and a small Bun static server into a distroless image (port 8080, `/healthz`). `docker-compose.yaml` is a Coolify 4 "Docker Compose" app: point a domain at the `app` service.
+Live at <https://hugogresse.github.io/img2emoji/>.
+
+The site is fully static. `.github/workflows/pages.yaml` builds it on every push to `main` and deploys `dist/` to GitHub Pages (Settings → Pages → Source: GitHub Actions). Asset URLs are relative (`base: './'` in `vite.config.ts`), so the same build works under `/img2emoji/` or on a custom domain.
+
+To check the production build locally:
 
 ```bash
-docker compose up --build
+bun run build && bun run preview
 ```
-
-Locally, `bun run build && bun run start` serves `dist/` the same way.

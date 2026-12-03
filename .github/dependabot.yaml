@@ -12,12 +12,6 @@ updates:
       - "*"
     multi-ecosystem-group: monthly-dependencies
 
-  - package-ecosystem: docker
-    directory: /
-    patterns:
-      - "*"
-    multi-ecosystem-group: monthly-dependencies
-
   - package-ecosystem: github-actions
     directory: /
     patterns:

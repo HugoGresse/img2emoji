@@ -20,12 +20,14 @@ jobs:
       - name: check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: scan the Dockerfile and Compose file for misconfigurations
+      - name: scan the dependencies for vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          scan-type: config
+          scan-type: fs
           scan-ref: .
+          scanners: vuln
           exit-code: "1"
+          ignore-unfixed: true
           severity: HIGH,CRITICAL
 
       - name: set up Bun
@@ -47,9 +49,6 @@ jobs:
 
       - name: build the site
         run: bun run build
-
-      - name: lint the Dockerfile
-        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
 
       - name: lint the workflows
         uses: rhysd/actionlint@393031adb9afb225ee52ae2ccd7a5af5525e03e8 # v1.7.11
